@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ t('Orders') }}</h1>{% for o in orders %}<article class="line"><div><a href="/orders/{{o.id}}"><strong>{{ t('Order') }} #{{o.id}}</strong></a><p>{{o.customer}} · {{t(payments.get(o.payment,o.payment))}}</p></div><span class="pill">{{t(o.status)}}</span></article>{% else %}<p>{{ t('No orders yet.') }}</p>{% endfor %}{% endblock %}

@@ -2,3 +2,7 @@
 .languages{display:flex;gap:5px}.languages button{padding:6px 9px;background:transparent;border:1px solid #bda18e;font-size:13px}.languages .active{background:#e7dbc7;color:#30231d}fieldset{border:1px solid #d9c9ba;border-radius:12px;padding:12px;display:grid;gap:10px}.payment{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e7ddd0;border-radius:8px}.payment:has(input:checked){background:#eee2d2;border-color:#684736}
 
 .payment-logo{width:34px;height:34px;object-fit:contain;border-radius:7px;flex-shrink:0}
+
+.coffee-art{width:100%;height:180px;object-fit:cover;border-radius:12px}.login{max-width:460px;margin:30px auto}#demo-card:not([hidden]){display:grid;gap:10px;background:#f8f3eb;padding:12px;border-radius:8px}nav form{display:inline-flex}nav{align-items:center}
+
+.coffee-art{display:block;width:100%;height:190px;object-fit:cover;background:#eee2d2}.photo-credit{display:block;font-size:10px;color:#735d4f;margin-top:5px}

@@ -1,24 +1,33 @@
 from app import create_app
 
-def test_workflow(tmp_path):
+def register(c,name='demo'):
+    return c.post('/login?mode=register',data={'username':name,'password':'test-password'})
+
+def admin(c):
+    return c.post('/login?mode=admin',data={'username':'admin','password':'coffee-demo-admin'})
+
+def test_workflow(tmp_path,monkeypatch):
+    monkeypatch.setenv('ADMIN_PASSWORD','coffee-demo-admin')
     app=create_app(tmp_path/'web.db'); app.testing=True
-    c=app.test_client()
-    assert c.get('/').status_code==200
-    assert c.post('/cart/add',data={'id':1,'quantity':2}).status_code==302
+    c=app.test_client(); assert c.get('/').status_code==200
+    assert c.get('/admin').status_code==302
+    assert c.post('/admin/order/1/advance').status_code==403
+    register(c)
+    c.post('/cart/add',data={'id':1,'quantity':2})
     assert b'Espresso' in c.get('/cart').data
-    r=c.post('/checkout',data={'customer':'Demo','discount':'regular','payment':'kaspi'},follow_redirects=True)
-    assert b'Order #1' in r.data
-    c.post('/admin/order/1/advance')
+    r=c.post('/checkout',data={'customer':'Demo','discount':'regular','payment':'kaspi','branch':1},follow_redirects=True)
+    assert b'Order #1' in r.data and b'Abay Ave 100' in r.data
+    other=app.test_client(); register(other,'other'); assert other.get('/orders/1').status_code==404
+    admin(other); other.post('/admin/order/1/advance')
     assert b'Preparing' in c.get('/orders/1').data
-    assert c.get('/admin').status_code==200
+    assert other.get('/admin').status_code==200
 
 def test_language_and_payment(tmp_path):
     app=create_app(tmp_path/'lang.db'); app.testing=True
-    c=app.test_client()
-    for lang, label in [('kk','Мәзір'),('ru','Меню'),('en','Menu')]:
-        r=c.post('/language',data={'lang':lang,'next':'/'},follow_redirects=True)
-        assert label.encode() in r.data
+    c=app.test_client(); register(c)
+    for lang,label in [('kk','Мәзір'),('ru','Меню'),('en','Menu')]:
+        r=c.post('/language',data={'lang':lang,'next':'/'},follow_redirects=True); assert label.encode() in r.data
     for method,label in [('kaspi','Kaspi'),('card','Bank card'),('apple_pay','Apple Pay')]:
         c.post('/cart/add',data={'id':1,'quantity':1})
-        r=c.post('/checkout',data={'customer':'Demo','discount':'regular','payment':method},follow_redirects=True)
+        r=c.post('/checkout',data={'customer':'Demo','discount':'regular','payment':method,'branch':2,'demo_card':'test'},follow_redirects=True)
         assert label.encode() in r.data

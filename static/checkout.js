@@ -1,0 +1,1 @@
+const panel=document.getElementById('demo-card'); if(panel){const radios=document.querySelectorAll('input[name="payment"]'); const update=()=>{const card=document.querySelector('input[name="payment"]:checked')?.value==='card';panel.hidden=!card;panel.querySelector('input[type="checkbox"]').required=card;};radios.forEach(r=>r.addEventListener('change',update));update();}

@@ -22,6 +22,13 @@ class ShopRepository:
             CREATE TABLE IF NOT EXISTS notifications(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE, message TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY);
             ''')
+            db.execute('CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL)')
+            db.execute('CREATE TABLE IF NOT EXISTS branches(id INTEGER PRIMARY KEY, address TEXT NOT NULL UNIQUE)')
+            for address in ('Abay Ave 100','Dostyk Ave 85','Al-Farabi Ave 77','Satpayev St 30','Zhibek Zholy Ave 50'):
+                db.execute('INSERT OR IGNORE INTO branches(address) VALUES(?)',(address,))
+            columns={r[1] for r in db.execute('PRAGMA table_info(orders)')}
+            if 'account_id' not in columns: db.execute('ALTER TABLE orders ADD COLUMN account_id INTEGER REFERENCES accounts(id)')
+            if 'branch_id' not in columns: db.execute('ALTER TABLE orders ADD COLUMN branch_id INTEGER REFERENCES branches(id)')
             if not any(row[1] == "payment" for row in db.execute("PRAGMA table_info(orders)")):
                 db.execute("ALTER TABLE orders ADD COLUMN payment TEXT NOT NULL DEFAULT 'unspecified'")
             if not db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone():
@@ -37,11 +44,11 @@ class ShopRepository:
             db.execute('UPDATE products SET name=?,price=?,kind=? WHERE id=?',(name,price,kind,id))
     def delete_product(self,id):
         with self.connection() as db: db.execute('DELETE FROM products WHERE id=?',(id,))
-    def create_order(self,customer,discount,items,payment="unspecified"):
+    def create_order(self,customer,discount,items,payment="unspecified",account_id=None,branch_id=None):
         with self.connection() as db:
             db.execute('INSERT OR IGNORE INTO customers(name) VALUES(?)',(customer,))
             cid=db.execute('SELECT id FROM customers WHERE name=?',(customer,)).fetchone()[0]
-            oid=db.execute('INSERT INTO orders(customer_id,status,discount,payment) VALUES(?,?,?,?)',(cid,'New',discount,payment)).lastrowid
+            oid=db.execute('INSERT INTO orders(customer_id,status,discount,payment,account_id,branch_id) VALUES(?,?,?,?,?,?)',(cid,'New',discount,payment,account_id,branch_id)).lastrowid
             db.executemany('INSERT INTO order_items(order_id,product_id,description,unit_price,quantity) VALUES(?,?,?,?,?)',[(oid,*item) for item in items])
             return oid
     def orders(self):
@@ -58,3 +65,12 @@ class ShopRepository:
         with self.connection() as db: db.execute('INSERT INTO notifications(order_id,message) VALUES(?,?)',(id,message))
     def notifications(self,id):
         with self.connection() as db: return db.execute('SELECT * FROM notifications WHERE order_id=? ORDER BY id DESC',(id,)).fetchall()
+
+    def branches(self):
+        with self.connection() as db: return db.execute('SELECT * FROM branches ORDER BY id').fetchall()
+    def account(self, username):
+        with self.connection() as db: return db.execute('SELECT * FROM accounts WHERE username=?',(username,)).fetchone()
+    def register(self, username, password_hash):
+        with self.connection() as db: return db.execute('INSERT INTO accounts(username,password_hash) VALUES(?,?)',(username,password_hash)).lastrowid
+    def account_orders(self, account_id):
+        return [o for o in self.orders() if o['account_id']==account_id]

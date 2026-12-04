@@ -34,6 +34,9 @@ class ShopRepository:
             if not db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone():
                 db.executemany('INSERT INTO products(name,price,kind) VALUES(?,?,?)', [('Espresso',800,'espresso'),('Cappuccino',1200,'milk'),('Latte',1400,'milk'),('Americano',900,'espresso')])
                 db.execute("INSERT INTO settings VALUES('seeded')")
+            if not db.execute("SELECT 1 FROM settings WHERE key='mocha_added'").fetchone():
+                db.execute("INSERT INTO products(name,price,kind) SELECT 'Mocha',1500,'mocha' WHERE NOT EXISTS (SELECT 1 FROM products WHERE kind='mocha')")
+                db.execute("INSERT INTO settings VALUES('mocha_added')")
     def products(self):
         with self.connection() as db: return db.execute('SELECT * FROM products ORDER BY id').fetchall()
     def product(self, id):

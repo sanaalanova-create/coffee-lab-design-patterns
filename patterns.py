@@ -20,6 +20,12 @@ class MilkCoffeeCreator(CoffeeCreator):
 class Espresso(Coffee): pass
 class MilkCoffee(Coffee): pass
 
+class Mocha(Coffee): pass
+
+class MochaCreator(CoffeeCreator):
+    def create(self, name, price):
+        return Mocha(name, price)
+
 # Pattern: Decorator
 class Extra:
     def __init__(self, drink, name, price):

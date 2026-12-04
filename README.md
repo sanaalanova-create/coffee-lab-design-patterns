@@ -101,3 +101,9 @@ Local classroom demo only: no authentication, CSRF protection, real payments, or
 
 ## Payment and languages
 Checkout supports Kaspi, bank card and Apple Pay as demonstration methods only. No payment provider is contacted and no funds are collected. The selected method is stored in SQLite. Existing databases are upgraded automatically. The KZ / RUS / ENG switch stores the preferred language in the session; built-in menu names and interface labels are translated. Custom admin-entered names are displayed as entered.
+
+## V4 demo
+Register a customer account (password at least 8 characters), choose a pickup branch, and order. Five branch addresses are fictional demo locations. Admin login: `admin` / `coffee-demo-admin` (local demonstration only); override with ADMIN_PASSWORD environment variable. Use SECRET_KEY environment variable for persistent sessions. The card screen uses fixed test data only; it does not accept, transmit or store actual card numbers or CVC. Existing SQLite databases migrate automatically; legacy orders without an account remain visible only to admin. This is not a production payment or authentication system.
+
+### Menu photography
+The four menu photographs are loaded from Wikimedia Commons. Author and license links are displayed beneath each photograph. Internet access is required; local SVG illustrations are used if a photograph fails to load.

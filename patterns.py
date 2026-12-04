@@ -56,7 +56,16 @@ class OrderEvents:
     def subscribe(self, listener): self.listeners.append(listener)
     def publish(self, order_id, status):
         for listener in self.listeners: listener.update(order_id, status)
+
+STATUS_MESSAGES = {
+    'New': 'Order accepted successfully.',
+    'Preparing': 'Your coffee is being prepared.',
+    'Ready': 'Your order is ready for pickup.',
+    'Completed': 'Order completed successfully.',
+}
+
 class NotificationListener:
     def __init__(self, repository): self.repository = repository
     def update(self, order_id, status):
-        self.repository.notify(order_id, f'Order #{order_id}: {status}')
+        message = STATUS_MESSAGES.get(status, status)
+        self.repository.notify(order_id, f'Order #{order_id}: {message}')

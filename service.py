@@ -2,7 +2,11 @@ from patterns import *
 
 EXTRAS = {'vanilla':('Vanilla',200),'caramel':('Caramel',250),'oat':('Oat milk',300)}
 PAYMENTS = {"kaspi": "Kaspi", "card": "Bank card", "apple_pay": "Apple Pay"}
-DISCOUNTS = {'regular':RegularPrice(), 'student':StudentDiscount()}
+DISCOUNTS = {
+    'regular': RegularPrice(),
+    'student': StudentDiscount(),
+    'discount15': Discount15Strategy()
+}
 
 class CoffeeService:
     def __init__(self, repository, events): self.repo,self.events=repository,events

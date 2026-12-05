@@ -78,7 +78,8 @@ def create_app(database=None):
     total=service.total(rows, 'regular'),
     student=service.total(rows, 'student'),
     discount15=service.total(rows, 'discount15')
-        ))
+        )
+    
     @app.post('/cart/remove/<int:index>')
     def remove(index):
         items=session.get('cart',[])

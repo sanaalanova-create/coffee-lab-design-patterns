@@ -34,6 +34,7 @@ class ShopRepository:
             if not db.execute("SELECT 1 FROM settings WHERE key='seeded'").fetchone():
                 db.executemany('INSERT INTO products(name,price,kind) VALUES(?,?,?)', [('Espresso',800,'espresso'),('Cappuccino',1200,'milk'),('Latte',1400,'milk'),('Americano',900,'espresso')])
                 db.execute("INSERT INTO settings VALUES('seeded')")
+            
             if not db.execute("SELECT 1 FROM settings WHERE key='mocha_added'").fetchone():
                 db.execute("INSERT INTO products(name,price,kind) SELECT 'Mocha',1500,'mocha' WHERE NOT EXISTS (SELECT 1 FROM products WHERE kind='mocha')")
                 db.execute("INSERT INTO settings VALUES('mocha_added')")
@@ -77,5 +78,5 @@ class ShopRepository:
         with self.connection() as db: return db.execute('INSERT INTO accounts(username,password_hash) VALUES(?,?)',(username,password_hash)).lastrowid
     def account_orders(self, account_id):
         return [o for o in self.orders() if o['account_id']==account_id]
-            def orders_by_status(self,status):
+    def orders_by_status(self,status):
         with self.connection() as db: return db.execute('SELECT orders.*,customers.name AS customer FROM orders JOIN customers ON customers.id=orders.customer_id WHERE orders.status=? ORDER BY orders.id DESC',(status,)).fetchall()

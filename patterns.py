@@ -60,3 +60,7 @@ class NotificationListener:
     def __init__(self, repository): self.repository = repository
     def update(self, order_id, status):
         self.repository.notify(order_id, f'Order #{order_id}: {status}')
+#скидка 15% для постояннных клиентов
+class Discount15Strategy(DiscountStrategy):
+    def apply_discount(self, price):
+        return price * 0.85

@@ -46,3 +46,9 @@ def test_payment_persistence(tmp_path):
         oid=service.checkout('Demo','regular',cart,payment)
         assert repo.order(oid)['payment']==payment
     with pytest.raises(ValueError): service.checkout('Demo','regular',cart,'invalid')
+
+from patterns import Discount15Strategy
+
+def test_discount_15():
+    strategy = Discount15Strategy()
+    assert strategy.apply_discount(100) == 85

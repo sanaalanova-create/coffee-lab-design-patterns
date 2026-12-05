@@ -20,6 +20,12 @@ class MilkCoffeeCreator(CoffeeCreator):
 class Espresso(Coffee): pass
 class MilkCoffee(Coffee): pass
 
+class Mocha(Coffee): pass
+
+class MochaCreator(CoffeeCreator):
+    def create(self, name, price):
+        return Mocha(name, price)
+
 # Pattern: Decorator
 class Extra:
     def __init__(self, drink, name, price):
@@ -69,3 +75,8 @@ class NotificationListener:
     def update(self, order_id, status):
         message = STATUS_MESSAGES.get(status, status)
         self.repository.notify(order_id, f'Order #{order_id}: {message}')
+        self.repository.notify(order_id, f'Order #{order_id}: {status}')
+#скидка 15% для постояннных клиентов
+class Discount15Strategy(DiscountStrategy):
+    def apply_discount(self, price):
+        return price * 0.85

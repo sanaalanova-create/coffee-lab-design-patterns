@@ -1,15 +1,30 @@
 from patterns import *
 
-EXTRAS = {'vanilla':('Vanilla',200),'caramel':('Caramel',250),'oat':('Oat milk',300)}
+EXTRAS = {
+    'vanilla': ('Vanilla', 200),
+    'caramel': ('Caramel', 250),
+    'oat': ('Oat milk', 300),
+    'chocolate': ('Chocolate Syrup', 250)
+}
 PAYMENTS = {"kaspi": "Kaspi", "card": "Bank card", "apple_pay": "Apple Pay"}
-DISCOUNTS = {'regular':RegularPrice(), 'student':StudentDiscount()}
+DISCOUNTS = {
+    'regular': RegularPrice(),
+    'student': StudentDiscount(),
+    'discount15': Discount15Strategy()
+}
 
 class CoffeeService:
     def __init__(self, repository, events): self.repo,self.events=repository,events
     def drink(self, product, extras):
-        creator = EspressoCreator() if product['kind']=='espresso' else MilkCoffeeCreator()
-        drink=creator.prepare(product['name'],product['price'])
-        for key in extras: drink=Extra(drink,*EXTRAS[key])
+        if product['kind'] == 'espresso':
+            creator = EspressoCreator()
+        elif product['kind'] == 'mocha':
+            creator = MochaCreator()
+        else:
+            creator = MilkCoffeeCreator()
+        drink = creator.prepare(product['name'], product['price'])
+        for key in extras:
+            drink = Extra(drink, *EXTRAS[key])
         return drink
     def checkout(self, customer, discount, cart, payment="card",account_id=None,branch_id=None):
         if payment not in PAYMENTS: raise ValueError("Choose a payment method.")

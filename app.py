@@ -72,7 +72,13 @@ def create_app(database=None):
             p=repo.product(item['id'])
             if p:
                 drink=service.drink(p,item['extras']); rows.append(dict(index=index,description=drink.name,unit_price=drink.price,quantity=item['quantity']))
-        return render_template('cart.html',rows=rows,total=service.total(rows,'regular'),student=service.total(rows,'student'))
+        return render_template(
+    'cart.html',
+    rows=rows,
+    total=service.total(rows, 'regular'),
+    student=service.total(rows, 'student'),
+    discount15=service.total(rows, 'discount15')
+        ))
     @app.post('/cart/remove/<int:index>')
     def remove(index):
         items=session.get('cart',[])

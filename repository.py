@@ -77,3 +77,5 @@ class ShopRepository:
         with self.connection() as db: return db.execute('INSERT INTO accounts(username,password_hash) VALUES(?,?)',(username,password_hash)).lastrowid
     def account_orders(self, account_id):
         return [o for o in self.orders() if o['account_id']==account_id]
+            def orders_by_status(self,status):
+        with self.connection() as db: return db.execute('SELECT orders.*,customers.name AS customer FROM orders JOIN customers ON customers.id=orders.customer_id WHERE orders.status=? ORDER BY orders.id DESC',(status,)).fetchall()

@@ -1,8 +1,37 @@
-# Coffee Lab — Design Patterns Project
+# Coffee Lab
 
-A local educational coffee ordering website for a team of three. Python 3.10+, Flask, SQLite, HTML/CSS, pytest.
+Учебный сайт для заказа кофе и печенья с самовывозом. Покупатель выбирает напиток и добавки, видит сумму со скидкой и отслеживает готовность заказа.
 
-## Run on Windows (VS Code terminal)
+[Презентация в PDF](Coffee_Lab_Final_8.pdf) · [Скачать PowerPoint](Coffee_Lab_Final_8.pptx)
+
+![Coffee Lab. Покупатель оформляет заказ, администратор меняет статус, покупатель получает уведомления](coffee-lab.gif)
+
+В демонстрации покупатель заказывает два латте с шоколадным сиропом и шоколадное печенье. С учётом скидки 15% заказ стоит 3 400 ₸. Администратор отмечает готовность и выдачу заказа.
+
+## Возможности V6
+
+- В меню 5 напитков, 2 вида печенья и 4 добавки. Количество можно менять в меню и корзине.
+- Интерфейс доступен на казахском, русском и английском языках.
+- При оформлении можно выбрать один из 5 филиалов и скидку 10% или 15%.
+- Администратор меняет статус заказа. Покупатель получает уведомления.
+- Beanie отвечает на частые вопросы о заказах, скидках и оплате.
+
+Kaspi, банковская карта и Apple Pay работают в демонстрационном режиме. Деньги не списываются. Не вводите настоящие данные карты. Адреса филиалов учебные.
+
+## Шесть паттернов проектирования
+
+| Паттерн | Применение |
+|---|---|
+| Factory Method | Создаёт напитки и печенье через общий интерфейс |
+| Decorator | Добавляет к напитку сироп или молоко и меняет цену |
+| Strategy | Выбирает правило расчёта скидки |
+| State | Определяет переходы между статусами заказа |
+| Observer | Уведомляет покупателя при смене статуса |
+| Repository | Отделяет запросы к SQLite от логики заказа |
+
+## Локальный запуск на Windows
+
+Для запуска нужны Python 3.10 или новее и PowerShell. Откройте терминал в папке с файлом `app.py`.
 
 ```powershell
 py -m venv .venv
@@ -10,28 +39,31 @@ py -m venv .venv
 .venv\Scripts\python app.py
 ```
 
-Open http://127.0.0.1:5000. SQLite creates and seeds the database automatically. On macOS/Linux use `python3 -m venv .venv` and `.venv/bin/python` instead.
+Откройте http://127.0.0.1:5000. При первом запуске приложение создаст базу SQLite и заполнит меню. Для остановки нажмите Ctrl+C.
 
-## Tests
+Для локальной демонстрации используйте гостевой аккаунт `guest` с паролем `coffee-demo-user` или аккаунт администратора `admin` с паролем `coffee-demo-admin`. Эти данные предназначены только для локального показа.
+
+## Тестирование
+
+В проверенной версии V6 прошёл 21 тест из 21, в том числе 3 веб-теста. Для повторной проверки в папке проекта выполните команду
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
 
-The tests exercise each of the six patterns and the HTTP workflow. To measure line coverage, install pytest-cov and run `python -m pytest --cov=patterns --cov=repository --cov=service --cov=app`. Class coverage should be assessed separately from line coverage.
+## Команда
 
-## Patterns and team tasks
+Проект защищают Сыбайласова Айсана и Сембек Дарина.
 
-| Member | Pattern | Role |
-|---|---|---|
-| 1 | Factory Method (creational) | Concrete coffee creators instantiate their product types |
-| 1 | Decorator (structural) | Extras wrap drinks and extend price and description |
-| 2 | Strategy (behavioral) | Regular or student discount |
-| 2 | State (behavioral) | Each order status determines its next state |
-| 3 | Observer (behavioral) | Order events notify a subscribed persistence listener |
-| 3 | Repository (data access) | Encapsulates SQL and connection lifecycle |
+| Участник разработки | Вклад |
+|---|---|
+| Сыбайласова Айсана | Каталог, мокка, шоколадный сироп и тесты |
+| Сембек Дарина | Фильтрация заказов и уведомления |
+| Черниязов Артур | Скидки и статусы заказов |
 
-## Data model
+## Архитектура
+
+Серверная часть использует Python и Flask, интерфейс работает на HTML, CSS и JavaScript. В SQLite восемь таблиц. На схеме показаны основные связи.
 
 ```mermaid
 erDiagram
@@ -39,14 +71,16 @@ erDiagram
     ORDERS ||--o{ ORDER_ITEMS : contains
     PRODUCTS ||--o{ ORDER_ITEMS : references
     ORDERS ||--o{ NOTIFICATIONS : generates
-```
-
-Five linked tables plus a seed settings table. Customer identity, product catalog, orders, purchased line snapshots and notifications are separated. Line prices and descriptions are historical snapshots, not live catalog fields. Product and order CRUD are available: orders are created via checkout, read in Orders, updated by status transitions, and deleted via Admin. Product deletion is restricted if referenced by orders. Each repository operation uses a short-lived connection with foreign keys enabled, transaction management and explicit close; a connection pool is unnecessary for this local demo.
-
-## Class overview
+ ```
+## Диаграмма классов
 
 ```mermaid
 classDiagram
+    CoffeeCreator <|-- MochaCreator
+    CoffeeCreator <|-- SnackCreator
+    Coffee <|-- Mocha
+    Coffee <|-- Snack
+    CoffeeService ..> Discount15Strategy
     CoffeeCreator <|-- EspressoCreator
     CoffeeCreator <|-- MilkCoffeeCreator
     Coffee <|-- Espresso
@@ -69,50 +103,10 @@ classDiagram
     NotificationListener --> ShopRepository
 ```
 
-## SOLID discussion
+## SOLID
 
-SRP: repository handles persistence; service handles ordering; routes handle HTTP. OCP: new extras and discount implementations can extend existing abstractions, though registering them requires configuration changes. LSP: concrete creators implement the creator contract and coffee variants share the product contract. ISP: listeners need only update(), pricing strategies only total(). DIP: service receives a repository and event publisher through its constructor; Python duck typing supports test doubles. These are practical examples, not a claim that every class is perfectly SOLID.
+Обработчики Flask принимают запросы, CoffeeService рассчитывает заказ, а ShopRepository работает с хранилищем (SRP). Новые стратегии скидок можно подключать через общий метод total (OCP). Фабрики используют единый контракт создания товаров (LSP). Слушателю событий достаточно метода update (ISP). Сервис получает репозиторий и издателя событий через конструктор (DIP).
 
-## GitHub
+## Изображения
 
-Create an empty repository at https://github.com/new named `coffee-lab-design-patterns`, then in the extracted folder run:
-
-```bash
-git init -b main
-git add .
-git commit -m "Initialize Coffee Lab project"
-git remote add origin https://github.com/YOUR_USERNAME/coffee-lab-design-patterns.git
-git push -u origin main
-```
-
-Invite both teammates under repository Settings > Collaborators. Each teammate clones the repository, creates their feature branch (`feature/coffee-catalog`, `feature/order-system`, `feature/database-notifications`), makes their own meaningful improvements and tests, commits, pushes and opens a pull request. Do not fabricate commit authors or history. The starter already contains a baseline implementation; each student should understand, review and independently improve their assigned portion.
-
-## Demo sequence
-
-1. Select Latte and vanilla, add to cart (Factory Method and Decorator).
-2. Compare regular and student totals (Strategy).
-3. Place an order, open Admin and advance status (State).
-4. Refresh the order detail and see notifications (Observer).
-5. Create/edit/delete an unreferenced drink and inspect the persistent data (Repository).
-
-## Limitations
-
-Local classroom demo only: no authentication, CSRF protection, real payments, or production deployment. Admin and order history are publicly accessible in the demo, so use fictitious data. Flask was unavailable in the build environment; the HTTP test must be run after installing dependencies locally. GitHub publication requires your own account access. Confirm Python approval with the instructor.
-
-## Payment and languages
-Checkout supports Kaspi, bank card and Apple Pay as demonstration methods only. No payment provider is contacted and no funds are collected. The selected method is stored in SQLite. Existing databases are upgraded automatically. The KZ / RUS / ENG switch stores the preferred language in the session; built-in menu names and interface labels are translated. Custom admin-entered names are displayed as entered.
-
-## V4 demo
-Register a customer account (password at least 8 characters), choose a pickup branch, and order. Five branch addresses are fictional demo locations. Admin login: `admin` / `coffee-demo-admin` (local demonstration only); override with ADMIN_PASSWORD environment variable. Use SECRET_KEY environment variable for persistent sessions. The card screen uses fixed test data only; it does not accept, transmit or store actual card numbers or CVC. Existing SQLite databases migrate automatically; legacy orders without an account remain visible only to admin. This is not a production payment or authentication system.
-
-### Menu photography
-The four menu photographs are loaded from Wikimedia Commons. Author and license links are displayed beneath each photograph. Internet access is required; local SVG illustrations are used if a photograph fails to load.
-
-## V6 — interface upgrade
-
-- Two cookie products, seeded once in existing and new databases; `SnackCreator` extends Factory Method.
-- Existing team contributions (Mocha, chocolate syrup, 15% Strategy, order filtering and Observer messages) retained. The existing 15% strategy is presented as a demonstration loyalty card, not an issued or verified card.
-- One sign-in form at `/login`; registration remains available. Local demonstration accounts: `admin` / `coffee-demo-admin` and `guest` / `coffee-demo-user` (guest is created on first successful login if the username is unused). Set `ADMIN_PASSWORD` and `GUEST_PASSWORD` for local configuration; existing guest passwords are not overwritten. Do not deploy these demonstration credentials or use this shared account for private information.
-- Quantity controls in catalog and cart, floating cart with total item count, Beanie FAQ support, translated footer with five demonstration addresses. Beanie is a local FAQ widget, not an AI or live operator.
-- Payment remains simulated. Never enter real card details.
-- Verification in packaging environment: 18 non-web tests passed; 3 web tests require Flask/Werkzeug and must be run locally. Existing web tests retained; one added for unified login and quantity controls. JavaScript clicks require manual browser verification.
+Фотографии кофе загружаются с Wikimedia Commons. Авторы и лицензии указаны под фотографиями. При недоступности фотографий сайт показывает локальные иллюстрации.

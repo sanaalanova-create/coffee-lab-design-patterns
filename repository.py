@@ -38,6 +38,10 @@ class ShopRepository:
             if not db.execute("SELECT 1 FROM settings WHERE key='mocha_added'").fetchone():
                 db.execute("INSERT INTO products(name,price,kind) SELECT 'Mocha',1500,'mocha' WHERE NOT EXISTS (SELECT 1 FROM products WHERE kind='mocha')")
                 db.execute("INSERT INTO settings VALUES('mocha_added')")
+            if not db.execute("SELECT 1 FROM settings WHERE key='cookies_added'").fetchone():
+                for name, price in [('Classic cookie', 600), ('Chocolate cookie', 700)]:
+                    db.execute('INSERT INTO products(name,price,kind) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM products WHERE name=?)',(name,price,'snack',name))
+                db.execute("INSERT INTO settings VALUES('cookies_added')")
     def products(self):
         with self.connection() as db: return db.execute('SELECT * FROM products ORDER BY id').fetchall()
     def product(self, id):

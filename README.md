@@ -107,3 +107,12 @@ Register a customer account (password at least 8 characters), choose a pickup br
 
 ### Menu photography
 The four menu photographs are loaded from Wikimedia Commons. Author and license links are displayed beneath each photograph. Internet access is required; local SVG illustrations are used if a photograph fails to load.
+
+## V6 — interface upgrade
+
+- Two cookie products, seeded once in existing and new databases; `SnackCreator` extends Factory Method.
+- Existing team contributions (Mocha, chocolate syrup, 15% Strategy, order filtering and Observer messages) retained. The existing 15% strategy is presented as a demonstration loyalty card, not an issued or verified card.
+- One sign-in form at `/login`; registration remains available. Local demonstration accounts: `admin` / `coffee-demo-admin` and `guest` / `coffee-demo-user` (guest is created on first successful login if the username is unused). Set `ADMIN_PASSWORD` and `GUEST_PASSWORD` for local configuration; existing guest passwords are not overwritten. Do not deploy these demonstration credentials or use this shared account for private information.
+- Quantity controls in catalog and cart, floating cart with total item count, Beanie FAQ support, translated footer with five demonstration addresses. Beanie is a local FAQ widget, not an AI or live operator.
+- Payment remains simulated. Never enter real card details.
+- Verification in packaging environment: 18 non-web tests passed; 3 web tests require Flask/Werkzeug and must be run locally. Existing web tests retained; one added for unified login and quantity controls. JavaScript clicks require manual browser verification.

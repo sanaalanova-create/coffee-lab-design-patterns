@@ -16,14 +16,14 @@ def create_app(database=None):
     @app.before_request
     def protect():
         if request.path.startswith('/admin') and session.get('role') != 'admin':
-            return redirect(url_for('login', mode='admin')) if request.method=='GET' else abort(403)
+            return redirect(url_for('login')) if request.method=='GET' else abort(403)
         if request.method=='POST' and not app.testing:
             if not hmac.compare_digest(session.get('csrf',''),request.form.get('csrf','')) or not session.get('csrf'): abort(400)
     @app.context_processor
     def language_context():
         lang=session.get("lang","en")
         if not session.get("csrf"): session["csrf"]=secrets.token_hex(24)
-        return dict(csrf=session["csrf"],branches=repo.branches(),lang=lang,t=lambda key: translate(lang,key), desc=lambda value: description(lang,value), notice=lambda value: notification(lang,value), payments=PAYMENTS)
+        return dict(cart_count=sum(i['quantity'] for i in session.get('cart',[])),csrf=session["csrf"],branches=repo.branches(),lang=lang,t=lambda key: translate(lang,key), desc=lambda value: description(lang,value), notice=lambda value: notification(lang,value), payments=PAYMENTS)
     @app.post("/language")
     def language():
         lang=request.form.get("lang")
@@ -38,22 +38,24 @@ def create_app(database=None):
         if mode not in ('user','admin','register'): abort(404)
         if request.method=='POST':
             name=request.form.get('username','').strip(); password=request.form.get('password','')
-            if mode=='admin':
+            if mode!='register' and name.lower()=='admin':
                 valid=name=='admin' and hmac.compare_digest(password,os.environ.get('ADMIN_PASSWORD','coffee-demo-admin'))
                 if valid:
-                    session.clear(); session['role']='admin'; return redirect(url_for('admin'))
+                    lang=session.get('lang','en'); session.clear(); session.update(role='admin',lang=lang); return redirect(url_for('admin'))
             elif mode=='register':
-                if 3<=len(name)<=60 and 8<=len(password)<=128 and name.lower()!='admin':
+                if 3<=len(name)<=60 and 8<=len(password)<=128 and name.lower() not in ('admin','guest'):
                     try:
                         aid=repo.register(name,generate_password_hash(password))
                         cart=session.get('cart',[]); lang=session.get('lang','en'); session.clear(); session.update(role='user',account_id=aid,username=name,cart=cart,lang=lang); return redirect(url_for('menu'))
                     except sqlite3.IntegrityError: pass
             else:
                 account=repo.account(name)
+                if name=='guest' and not account and hmac.compare_digest(password,os.environ.get('GUEST_PASSWORD','coffee-demo-user')):
+                    repo.register(name,generate_password_hash(password)); account=repo.account(name)
                 if account and check_password_hash(account['password_hash'],password):
                     cart=session.get('cart',[]); lang=session.get('lang','en'); session.clear(); session.update(role='user',account_id=account['id'],username=name,cart=cart,lang=lang); return redirect(url_for('menu'))
             flash('Invalid login or registration.')
-        return render_template('login.html',mode=mode)
+        return render_template('login.html',mode='register' if mode=='register' else 'user')
     @app.post('/logout')
     def logout():
         session.clear(); return redirect(url_for('menu'))
@@ -62,7 +64,8 @@ def create_app(database=None):
     @app.post('/cart/add')
     def add():
         id=request.form.get('id',type=int); extras=request.form.getlist('extras'); quantity=request.form.get('quantity',1,type=int)
-        if not repo.product(id) or any(e not in EXTRAS for e in extras) or not 1<=quantity<=10: abort(400)
+        product=repo.product(id)
+        if not product or any(e not in EXTRAS for e in extras) or not 1<=quantity<=10 or (product['kind']=='snack' and extras): abort(400)
         cart=session.get('cart',[]); cart.append({'id':id,'extras':extras,'quantity':quantity}); session['cart']=cart
         flash('Added to your cart.'); return redirect(url_for('menu'))
     @app.get('/cart')
@@ -80,6 +83,13 @@ def create_app(database=None):
     discount15=service.total(rows, 'discount15')
         )
     
+    @app.post('/cart/quantity/<int:index>')
+    def change_quantity(index):
+        items=session.get('cart',[])
+        quantity=request.form.get('quantity',type=int)
+        if index>=len(items) or quantity is None or not 1<=quantity<=10: abort(400)
+        items[index]['quantity']=quantity; session['cart']=items
+        return redirect(url_for('cart'))
     @app.post('/cart/remove/<int:index>')
     def remove(index):
         items=session.get('cart',[])
@@ -110,7 +120,7 @@ def create_app(database=None):
     @app.post('/admin/product')
     def save_product():
         name=request.form.get('name','').strip(); price=request.form.get('price',type=int); kind=request.form.get('kind'); id=request.form.get('id',type=int)
-        if not name or not price or price<1 or kind not in ('espresso','milk'): abort(400)
+        if not name or not price or price<1 or kind not in ('espresso','milk','mocha','snack'): abort(400)
         repo.save_product(name,price,kind,id); return redirect(url_for('admin'))
     @app.post('/admin/product/<int:id>/delete')
     def delete_product(id):

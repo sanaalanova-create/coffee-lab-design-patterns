@@ -20,6 +20,9 @@ class CoffeeService:
             creator = EspressoCreator()
         elif product['kind'] == 'mocha':
             creator = MochaCreator()
+        elif product['kind'] == 'snack':
+            creator = SnackCreator()
+            if extras: raise ValueError('Cookies have no extras.')
         else:
             creator = MilkCoffeeCreator()
         drink = creator.prepare(product['name'], product['price'])

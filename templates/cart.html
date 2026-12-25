@@ -6,7 +6,7 @@
 <article class="line">
     <div>
         <strong>{{ desc(r.description) }}</strong>
-        <p>{{ r.quantity }} × {{ r.unit_price }} ₸</p>
+        <p>{{ r.quantity }} × {{ r.unit_price }} ₸</p><form method="post" action="/cart/quantity/{{r.index}}" class="cart-quantity"><input type="hidden" name="csrf" value="{{csrf}}"><div class="qty-box"><button type="button" data-step="-1" aria-label="{{t('Decrease quantity')}}">−</button><input type="number" name="quantity" value="{{r.quantity}}" min="1" max="10" readonly aria-label="{{t('Quantity')}}"><button type="button" data-step="1" aria-label="{{t('Increase quantity')}}">+</button></div></form>
     </div>
     <form method="post" action="/cart/remove/{{r.index}}">
         <input type="hidden" name="csrf" value="{{csrf}}">
@@ -27,7 +27,7 @@
     <p>
         {{ t('Regular total') }}: {{total}} ₸ ·
         {{ t('Student total') }}: {{student}} ₸ ·
-        15% discount: {{discount15}} ₸
+        {{t('Discount card (15%)')}}: {{discount15}} ₸
     </p>
 
     <form method="post" action="/checkout">
@@ -43,10 +43,11 @@
             <select name="discount">
                 <option value="regular">{{ t('Regular') }}</option>
                 <option value="student">{{ t('Student (10% off)') }}</option>
-                <option value="discount15">15% discount</option>
+                <option value="discount15">{{t('Discount card (15%)')}}</option>
             </select>
         </label>
 
+        <div class="loyalty-card"><small>COFFEE LAB · LOYALTY</small><strong>15%</strong><span>{{t('Discount card (15%)')}}</span></div><small>{{t('Demo discount card — no verification required.')}}</small>
         <label>
             {{ t('Pickup branch') }}
             <select name="branch" required>
@@ -101,7 +102,7 @@
 
         {% if session.get('role')!='user' %}
         <p>
-            <a href="/login">{{t('User login')}}</a> ·
+            <a href="/login">{{t('Login')}}</a> ·
             <a href="/login?mode=register">{{t('Register')}}</a>
         </p>
         {% endif %}

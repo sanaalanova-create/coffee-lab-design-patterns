@@ -110,3 +110,12 @@ classDiagram
 ## Изображения
 
 Фотографии кофе загружаются с Wikimedia Commons. Авторы и лицензии указаны под фотографиями. При недоступности фотографий сайт показывает локальные иллюстрации.
+## 🎓 Final Project Defense
+
+**Project:** Coffee Lab — Design Patterns Project
+
+**Presenters:** Aisana Sybailassova and Darina Sembek
+
+**Video recording:**
+
+[▶ Watch our Coffee Lab project defense on YouTube](https://youtu.be/MmQulUWKucg?si=VeF8LZlYMQBRd52b)
